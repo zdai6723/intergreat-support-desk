@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>INTERGREAT 客服工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/operations.js" defer></script>
+  <script src="/support-tasks.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main id="auth-view" class="auth-view">
+    <div class="auth-feature">
+      <div class="auth-brand"><span class="brand-mark" aria-hidden="true">IG</span><span>INTERGREAT</span></div>
+      <div class="auth-feature-copy">
+        <span class="auth-shop">TikTok Shop　/　美国店</span>
+        <p>客服工作台</p>
+        <span>买家会话、商品资料和回复审核，集中在一个页面。</span>
+      </div>
+      <div class="auth-decoration" aria-hidden="true"></div>
+    </div>
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="brand-mobile"><span class="brand-mark" aria-hidden="true">IG</span> INTERGREAT</div>
+        <h1 id="auth-title">登录客服工作台</h1>
+        <p id="auth-note" class="muted">使用你的员工账号登录。</p>
+        <button id="auth-retry" class="button secondary" type="button" hidden>重新连接</button>
+        <form id="auth-form" class="stack" hidden>
+          <label id="auth-name-field" hidden>姓名<input name="display_name" maxlength="64" autocomplete="name"></label>
+          <label>账号<input name="username" maxlength="64" required autocomplete="username" spellcheck="false" autocapitalize="none"></label>
+          <label>密码<input id="auth-password" name="password" type="password" maxlength="256" required autocomplete="current-password"></label>
+          <p id="auth-error" class="error-box" role="alert" hidden></p>
+          <button id="auth-submit" type="submit" class="button primary">登录</button>
+        </form>
+        <button id="auth-demo" class="button secondary auth-demo" type="button" hidden>直接体验演示</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-view" class="shell" hidden>
+    <aside class="rail" aria-label="工作台导航">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">IG</span><div><strong>INTERGREAT</strong><small>客服工作台</small></div></div>
+      <div class="store-chip"><span class="shop-square" aria-hidden="true">US</span><div><strong>美国店</strong><small>TikTok Shop</small></div></div>
+      <nav class="nav">
+        <span class="nav-section">客服</span>
+        <button type="button" data-view="home" aria-current="page"><span class="nav-icon" aria-hidden="true"></span>运营概览</button>
+        <button type="button" data-view="inbox"><span class="nav-icon" aria-hidden="true"></span>客服会话<span id="nav-unread" class="unread-mark" aria-hidden="true" hidden></span></button>
+        <button type="button" data-view="orders"><span class="nav-icon" aria-hidden="true"></span>订单工作台</button>
+        <button type="button" data-view="tasks"><span class="nav-icon" aria-hidden="true"></span>工单与跟单</button>
+        <span class="nav-section" data-admin>内容与策略</span>
+        <button type="button" data-view="knowledge" data-admin><span class="nav-icon" aria-hidden="true"></span>商品知识库</button>
+        <button type="button" data-view="templates" data-admin><span class="nav-icon" aria-hidden="true">◇</span>营销话术</button>
+        <button type="button" data-view="agent" data-admin><span class="nav-icon" aria-hidden="true">✦</span>AI 助手</button>
+        <span class="nav-section" data-admin>管理</span>
+        <button type="button" data-view="reports" data-admin><span class="nav-icon" aria-hidden="true"></span>数据报表</button>
+        <button type="button" data-view="users" data-admin><span class="nav-icon" aria-hidden="true"></span>员工账号</button>
+        <button type="button" data-view="audit" data-admin><span class="nav-icon" aria-hidden="true"></span>发送记录</button>
+        <button type="button" data-view="settings" data-admin><span class="nav-icon" aria-hidden="true">⚙</span>系统设置</button>
+      </nav>
+      <div class="rail-account">
+        <span class="avatar avatar-rail" id="user-avatar"></span>
+        <div><strong id="user-name"></strong><small id="user-role"></small></div>
+        <button id="logout" class="icon-button" type="button" aria-label="退出登录" title="退出登录">↗</button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-bar">
+        <span class="breadcrumb">工作台 <span aria-hidden="true">/</span> <strong id="breadcrumb-current">运营概览</strong></span>
+        <div class="workspace-actions">
+          <button id="refresh-inbox" class="button secondary small" type="button" hidden><span aria-hidden="true">↻</span> 刷新会话</button>
+          <span id="mode-tag" class="pill"></span>
+        </div>
+      </header>
+
+      <section id="view-home" class="workspace-view managed-view">
+        <header class="section-heading"><div><h1>运营概览</h1><p>INTERGREAT 美国店 · TikTok Shop</p></div><button type="button" class="button secondary" id="refresh-home">刷新数据</button></header>
+        <div id="home-content" class="dashboard-content" aria-live="polite"></div>
+      </section>
+
+      <section id="view-inbox" class="workspace-view inbox-view" hidden>
+        <h1 class="sr-only">客服会话</h1>
+        <div class="mobile-switch" aria-label="切换会话区域">
+          <button data-pane="list" type="button" aria-pressed="true">会话列表</button>
+          <button data-pane="chat" type="button" aria-pressed="false">聊天与回复</button>
+          <button data-pane="orders" type="button" aria-pressed="false">订单与资料</button>
+        </div>
+        <div class="inbox-board" id="inbox-board" data-pane="list">
+          <section class="inbox-pane list-pane" aria-label="会话列表">
+            <div class="list-controls">
+              <div class="pane-title"><h2>会话</h2><span class="count" id="conversation-count">0</span></div>
+              <label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search-conversations" type="search" placeholder="搜索买家名称" aria-label="搜索买家名称"></label>
+              <div class="filters" aria-label="筛选会话">
+                <button data-filter="all" type="button" aria-pressed="true">全部</button>
+                <button data-filter="pending" type="button" aria-pressed="false">待回复</button>
+                <button data-filter="unread" type="button" aria-pressed="false">未读</button>
+                <button data-filter="replied" type="button" aria-pressed="false">已回复</button>
+              </div>
+            </div>
+            <div id="conversation-list" class="conversation-list"></div>
+          </section>
+
+          <section class="inbox-pane chat-pane" aria-label="聊天记录">
+            <div id="chat-empty" class="empty chat-empty">选择一个会话查看消息。</div>
+            <div id="chat-detail" class="chat-detail" hidden>
+              <div class="chat-header">
+                <span id="buyer-avatar" class="avatar avatar-large"></span>
+                <div class="chat-heading"><h2 id="buyer-name"></h2><p id="buyer-context"></p></div>
+                <span id="conversation-state" class="pill"></span>
+                <button id="view-buyer-orders" type="button" class="button small secondary context-order-link">查看订单</button>
+              </div>
+              <div id="product-banner" class="product-banner">
+                <span class="product-icon" aria-hidden="true"></span>
+                <div class="product-details"><strong id="product-title"></strong><small id="product-meta"></small></div>
+                <div class="chat-tools">
+                  <button id="edit-product" type="button" class="button small secondary">关联商品</button>
+                  <button id="open-support-task" type="button" class="button small secondary" aria-haspopup="dialog">跟单</button>
+                </div>
+              </div>
+              <div id="chat-messages" class="chat-messages" tabindex="0" aria-label="会话消息"></div>
+              <section class="draft-pane draft-composer" aria-label="回复买家">
+                <div class="draft-top">
+                  <div class="draft-title"><label for="draft-text">英文回复</label><p id="draft-mode"></p></div>
+                  <div class="draft-actions">
+                    <button id="translate-draft" class="button small secondary" type="button" disabled>翻成英文</button>
+                    <button id="generate-draft" class="button small soft" type="button" disabled><span aria-hidden="true">✦</span> <span id="generate-label">生成 AI 草稿</span></button>
+                  </div>
+                </div>
+                <div class="draft-scroll">
+                  <textarea id="draft-text" maxlength="2000" rows="3" placeholder="输入回复，可将中文翻成英文。" disabled></textarea>
+                  <div class="editor-meta">
+                    <span id="draft-error" role="status"></span>
+                    <div class="editor-meta-actions">
+                      <button id="restore-draft" class="editor-text-button" type="button" hidden>恢复原文</button>
+                      <span id="draft-size">0 / 2000</span>
+                    </div>
+                  </div>
+                </div>
+                <footer class="draft-footer">
+                  <label class="confirm-label"><input id="confirm-send" type="checkbox" disabled><span>我已核对买家和回复内容</span></label>
+                  <button id="send-reply" class="button primary small" type="button" disabled>确认发送</button>
+                  <p id="send-note" class="muted"></p>
+                </footer>
+              </section>
+            </div>
+          </section>
+
+          <aside class="inbox-pane order-context-pane" aria-label="当前买家的订单和资料">
+            <div class="context-head">
+              <span id="context-buyer-avatar" class="avatar" hidden></span>
+              <div>
+                <h2 id="context-buyer-name">买家资料</h2>
+                <p class="context-shop"><span>INTERGREAT · TikTok Shop</span><span class="context-market" title="美国市场">US</span></p>
+              </div>
+            </div>
+            <div class="context-tabs" aria-label="切换买家资料">
+              <button type="button" data-context-tab="orders" aria-controls="inline-orders" aria-pressed="true">订单</button>
+              <button type="button" data-context-tab="products" aria-controls="inline-products" aria-pressed="false">商品</button>
+              <button type="button" data-context-tab="sources" aria-controls="inline-sources" aria-pressed="false">引用资料 <span id="source-count" class="count" hidden>0</span></button>
+            </div>
+            <div class="context-scroll" id="context-scroll" tabindex="0" aria-label="买家详情">
+              <section id="inline-orders" aria-label="买家订单">
+                <div class="buyer-orders-toolbar">
+                  <label id="inline-order-picker" hidden>选择订单<select id="inline-order-select"></select></label>
+                  <button type="button" class="button small secondary" id="refresh-inline-orders" disabled>刷新订单</button>
+                </div>
+                <div id="inline-orders-status" class="buyer-orders-status muted" role="status">选择一个会话查看订单。</div>
+                <div id="inline-orders-content" class="buyer-orders-content" aria-label="订单详情"></div>
+              </section>
+              <section id="inline-products" class="context-product-stack" aria-label="商品" hidden></section>
+              <section id="inline-sources" class="sources-section" aria-label="当前回复引用的资料" hidden>
+                <div id="source-list" class="source-list"></div>
+              </section>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="view-orders" class="workspace-view managed-view" hidden>
+        <header class="section-heading"><div><h1>订单工作台</h1><p>从买家会话核对订单明细、商品 SKU 和包裹轨迹。</p></div><button type="button" class="button secondary" id="refresh-order-buyers">刷新会话</button></header>
+        <div class="data-panel">
+          <div class="filters managed-toolbar" aria-label="订单工作台分类">
+            <button type="button" data-order-tab="buyers" aria-pressed="true">买家订单</button>
+            <button type="button" data-order-tab="returns" data-admin aria-pressed="false">退款与退货</button>
+            <button type="button" data-order-tab="cancellations" data-admin aria-pressed="false">取消订单</button>
+            <button type="button" data-order-tab="followup" aria-pressed="false">待跟进会话</button>
+          </div>
+          <div class="managed-toolbar" id="order-buyer-toolbar">
+            <label class="search managed-search"><span aria-hidden="true">⌕</span><input type="search" id="order-buyer-search" placeholder="搜索买家名称" aria-label="搜索买家名称"></label>
+            <label class="sr-only" for="order-buyer-filter">会话状态</label>
+            <select id="order-buyer-filter"><option value="all">全部会话</option><option value="pending">待回复</option><option value="unread">未读</option></select>
+          </div>
+          <div id="order-buyers-content"></div>
+        </div>
+      </section>
+
+      <section id="view-tasks" class="workspace-view managed-view" hidden>
+        <header class="section-heading"><div><h1>工单与跟单</h1><p>在会话中点击「跟单」，记录需要继续处理的事项。</p></div><button type="button" class="button secondary" id="refresh-support-tasks">刷新工单</button></header>
+        <div class="data-panel">
+          <div class="managed-toolbar">
+            <label class="search managed-search"><span aria-hidden="true">⌕</span><input type="search" id="support-task-search" placeholder="搜索买家或备注" aria-label="搜索买家或备注"></label>
+            <label class="sr-only" for="support-task-filter">工单状态</label>
+            <select id="support-task-filter"><option value="open">待处理</option><option value="done">已完成</option><option value="all">全部</option></select>
+          </div>
+          <div id="support-tasks-content" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="view-knowledge" class="workspace-view managed-view" hidden>
+        <header class="section-heading"><div><h1>商品知识库</h1><p>查阅商品与 SKU，维护可供客服引用的资料。</p></div><button id="add-knowledge" class="button primary" type="button">＋ 新建资料</button></header>
+        <div class="managed-toolbar knowledge-toolbar">
+          <div class="knowledge-tabs filters" aria-label="知识库分类"><button data-knowledge="product" type="button" aria-pressed="true">商品档案</button><button data-knowledge="shop" type="button" aria-pressed="false">店铺知识</button><button data-knowledge="review" type="button" aria-pressed="false">待核实</button></div>
+          <label class="search managed-search"><span aria-hidden="true">⌕</span><input type="search" id="knowledge-search" placeholder="搜索商品、SKU 或资料" aria-label="搜索商品、SKU 或资料"></label>
+          <label class="sr-only" for="product-status-filter">商品状态</label>
+          <select id="product-status-filter"><option value="all">全部状态</option><option value="ACTIVATE">在售</option><option value="DRAFT">草稿</option><option value="SELLER_DEACTIVATED">卖家下架</option></select>
+        </div>
+        <div id="knowledge-content" class="knowledge-content" aria-live="polite"></div>
+      </section>
+
+      <section id="view-templates" class="workspace-view managed-view" hidden>
+        <header class="section-heading"><div><h1>营销话术</h1><p>维护英文活动说明与售前话术，供运营按需复制。</p></div><button id="add-template" class="button primary" type="button">＋ 新建话术</button></header>
+        <div id="templates-content" class="knowledge-content"></div>
+      </section>
+
+      <section id="view-agent" class="workspace-view managed-view" hidden>
+        <header class="section-heading"><div><h1>AI 助手</h1><p>查看草稿模式，维护客服人员审核回复时使用的规则。</p></div><button id="add-rule" class="button primary" type="button">＋ 新建审核规则</button></header>
+        <div id="agent-status" class="settings-list"></div>
+        <div id="agent-content" class="knowledge-content"></div>
+      </section>
+
+      <section id="view-reports" class="workspace-view managed-view" hidden>
+        <header class="section-heading"><div><h1>数据报表</h1><p>会话指标取自最近同步的会话，消息发送取自工作台日志。</p></div><button class="button secondary" id="refresh-reports" type="button">刷新报表</button></header>
+        <div id="reports-content" class="dashboard-content" aria-live="polite"></div>
+      </section>
+
+      <section id="view-settings" class="workspace-view managed-view" hidden>
+        <header class="section-heading"><div><h1>系统设置</h1><p>查看店铺范围、模型和发送设置的当前状态。</p></div></header>
+        <div id="settings-content" class="settings-list"></div>
+      </section>
+
+      <section id="view-users" class="workspace-view managed-view" hidden>
+        <header class="section-heading"><div><h1>员工账号</h1><p>给运营同事分配独立账号和工作台权限。</p></div><button id="add-user" class="button primary" type="button">＋ 新建账号</button></header>
+        <div class="data-panel"><div id="users-content"></div></div>
+      </section>
+
+      <section id="view-audit" class="workspace-view managed-view" hidden>
+        <header class="section-heading"><div><h1>发送记录</h1><p>查看操作人、会话和平台返回的消息 ID。</p></div><button id="refresh-audit" class="button secondary" type="button"><span aria-hidden="true">↻</span> 刷新记录</button></header>
+        <div class="data-panel"><div id="audit-content"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <dialog id="knowledge-dialog">
+    <form id="knowledge-form" class="modal-form">
+      <header class="dialog-header"><h2 id="knowledge-dialog-title">新建资料</h2><button type="button" class="icon-button" data-close aria-label="关闭">×</button></header>
+      <p class="muted" id="knowledge-editor-note" hidden></p>
+      <input type="hidden" name="product_id">
+      <label>标题<input name="title" maxlength="160" required></label>
+      <div class="form-row" id="knowledge-product-fields">
+        <label>商品 SKU<input name="sku" maxlength="80" placeholder="整件商品或通用政策可留空"></label>
+        <label>类型<select name="kind"><option value="faq">常见问题</option><option value="assembly">安装说明</option><option value="policy">售后政策</option><option value="spec">商品规格</option><option value="template" hidden>营销话术</option><option value="rule" hidden>审核规则</option></select></label>
+      </div>
+      <label>内容<textarea name="body" maxlength="20000" rows="6" placeholder="写明适用商品和可以告诉买家的信息。"></textarea></label>
+      <label>参考链接<input name="url" type="url" maxlength="2048" placeholder="https://"></label>
+      <label class="confirm-label"><input name="active" type="checkbox" checked>启用</label>
+      <label class="confirm-label" id="knowledge-reviewed-field" hidden><input name="reviewed" type="checkbox">已核实商品及我填写的答案</label>
+      <p class="error-box" data-form-error role="alert" hidden></p>
+      <footer class="dialog-footer"><button type="button" class="button secondary" data-close>取消</button><button type="submit" class="button primary">保存资料</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="catalog-detail-dialog" aria-labelledby="catalog-detail-title">
+    <header class="buyer-orders-header"><div><h2 id="catalog-detail-title">商品档案</h2><p class="muted" id="catalog-detail-meta"></p></div><button type="button" class="icon-button" data-close aria-label="关闭商品档案">×</button></header>
+    <div id="catalog-detail-content" class="catalog-detail-content"></div>
+  </dialog>
+
+  <dialog id="user-dialog">
+    <form id="user-form" class="modal-form">
+      <header class="dialog-header"><h2 id="user-dialog-title">新建账号</h2><button type="button" class="icon-button" data-close aria-label="关闭">×</button></header>
+      <div id="new-user-fields" class="stack">
+        <label>姓名<input name="display_name" maxlength="64" autocomplete="off" required></label>
+        <label>账号<input name="username" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+        <label>权限<select name="role"><option value="operator">运营</option><option value="admin">管理员</option></select></label>
+      </div>
+      <label>密码<input name="password" type="password" maxlength="256" minlength="12" required autocomplete="new-password" placeholder="至少 12 个字符"></label>
+      <p class="error-box" data-form-error role="alert" hidden></p>
+      <footer class="dialog-footer"><button type="button" class="button secondary" data-close>取消</button><button type="submit" class="button primary">保存账号</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="product-dialog">
+    <form id="product-form" class="modal-form">
+      <header class="dialog-header"><h2>关联商品</h2><button type="button" class="icon-button" data-close aria-label="关闭">×</button></header>
+      <label>搜索商品<input id="product-lookup-search" type="search" placeholder="输入 SKU 或商品名称"></label>
+      <label>商品 SKU<select name="sku"><option value="">未关联</option></select></label>
+      <label>商品名称<input name="title" maxlength="160" placeholder="选填"></label>
+      <label>已核实的商品规格<input name="variant" maxlength="160" placeholder="例如：粉色"></label>
+      <p id="product-dialog-note" class="muted">请选择与这条会话相关的商品。</p>
+      <p class="error-box" data-form-error role="alert" hidden></p>
+      <footer class="dialog-footer"><button type="button" class="button secondary" data-close>取消</button><button type="submit" class="button primary">保存关联</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="support-task-dialog" aria-labelledby="support-task-title">
+    <form id="support-task-form" class="modal-form">
+      <header class="dialog-header"><h2 id="support-task-title">跟单</h2><button type="button" class="icon-button" data-close aria-label="关闭">×</button></header>
+      <div class="form-row">
+        <label>事项类型<select name="category"><option value="order">订单与物流</option><option value="return">退货退款</option><option value="cancel">取消订单</option><option value="review">评价</option><option value="other">其他</option></select></label>
+        <label>状态<select name="status"><option value="open">待处理</option><option value="done">已完成</option></select></label>
+      </div>
+      <label>内部备注<textarea name="note" maxlength="500" rows="4" placeholder="记录下一步需要处理的事项"></textarea></label>
+      <p class="error-box" data-form-error role="alert" hidden></p>
+      <footer class="dialog-footer"><button type="button" class="button secondary" data-close>取消</button><button type="submit" class="button primary">保存工单</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="buyer-orders-dialog" aria-labelledby="buyer-orders-title">
+    <header class="buyer-orders-header">
+      <div>
+        <h2 id="buyer-orders-title">买家订单</h2>
+        <p class="muted" id="buyer-orders-buyer"></p>
+      </div>
+      <button type="button" class="icon-button" data-close aria-label="关闭买家订单">×</button>
+    </header>
+    <div class="buyer-orders-toolbar">
+      <label id="buyer-order-picker" hidden>选择订单
+        <select id="buyer-order-select"></select>
+      </label>
+      <button type="button" class="button small secondary" id="refresh-buyer-orders">↻ 刷新订单</button>
+    </div>
+    <div id="buyer-orders-status" class="buyer-orders-status muted" role="status"></div>
+    <div id="buyer-orders-content" class="buyer-orders-content" aria-label="订单详情"></div>
+  </dialog>
+</body>
+</html>
